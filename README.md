@@ -9,8 +9,6 @@
 
 ## Blog (WordPress-powered)
 
-- Header "Blog" -> `/blog`. The page lists posts fetched live from `blogs.projectduniya.com` through the WordPress REST API; `/blog/<slug>` shows the full post on this site.
-- Code: `src/lib/wordpress.ts` (fetch, sanitise, cache 1 hour), `src/components/WpPostCard.tsx`, `src/app/blog/`. Post body styles: `.wp-content` in `globals.css`.
-- Each post's canonical URL points to the WordPress original, so search engines do not see duplicate content.
-- Requirements on the WordPress side: the REST API must be public (`/?rest_route=/wp/v2/posts`) and featured images must be served from `/wp-content/uploads/` (allowed in `next.config.mjs`).
+- Header "Blog" -> `/blog`: a card grid of posts fetched live from `blogs.projectduniya.com` (WordPress REST API, cached 1 hour), with category filters and pagination. Each card opens the original post on the WordPress blog.
+- Code: `src/lib/wordpress.ts`, `src/components/WpPostCard.tsx`, `src/app/blog/page.tsx`. Do not add `_fields` to the REST queries; it removes the embedded images and categories.
 - To change the blog host, edit `siteConfig.blogUrl` in `src/lib/site.ts`.
