@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { services } from "@/lib/data/services";
 import { siteConfig } from "@/lib/site";
 import { absoluteUrl } from "@/lib/seo";
-import { blogCategoryLink } from "@/lib/blog-hub";
 import type { Country } from "@/lib/data/countries";
 
 export default function LocationTemplate({ country }: { country: Country }) {
@@ -70,9 +69,9 @@ export default function LocationTemplate({ country }: { country: Country }) {
 
           <p className="text-muted-foreground leading-relaxed mb-12">
             Not sure what to build? Start with our{" "}
-            <a href={blogCategoryLink("project-ideas", "location_page_intro")} className="text-primary font-medium underline underline-offset-2">
-              project ideas and guides on our WordPress blog
-            </a>
+            <Link href="/project-ideas" className="text-primary font-medium underline underline-offset-2">
+              final year project ideas for computer science students
+            </Link>
             .
           </p>
 

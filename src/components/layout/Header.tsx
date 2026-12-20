@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/lib/site";
-import { blogLink } from "@/lib/blog-hub";
 
 const navItems: { label: string; href: string; external?: boolean }[] = [
   { label: "Home", href: "/" },
@@ -15,7 +14,7 @@ const navItems: { label: string; href: string; external?: boolean }[] = [
   { label: "Services", href: "/services" },
   { label: "Projects", href: "/projects" },
   { label: "Project Ideas", href: "/project-ideas" },
-  { label: "Blog", href: blogLink("", "header_nav"), external: true },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 

@@ -1,12 +1,13 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Calendar } from "lucide-react";
-import { blogLink, getLatestHubPosts } from "@/lib/blog-hub";
+import { getLatestHubPosts } from "@/lib/blog-hub";
 
 const fmt = (d: string) =>
   new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /**
- * Homepage blog block: latest articles pulled from the separate WordPress blog hub.
+ * Homepage blog block: newest posts pulled live from blogs.projectduniya.com (hourly ISR).
  */
 const BlogSection = async () => {
   const hubPosts = await getLatestHubPosts(3);
@@ -58,15 +59,14 @@ const BlogSection = async () => {
         </div>
 
         <div className="text-center mt-10">
-          <a
-            href={blogLink("", "home_latest")}
+          <Link
+            href="/blog"
             data-track="home_blog_hub_click"
             className="inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow hover:shadow-lg transition"
           >
-            Explore the Blog Hub →
-          </a>
+            View All Articles →
+          </Link>
         </div>
-
       </div>
     </section>
   );

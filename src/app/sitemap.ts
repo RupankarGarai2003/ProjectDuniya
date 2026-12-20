@@ -6,7 +6,7 @@ import { countries } from "@/lib/data/countries";
 
 // Only canonical, indexable, 200-status URLs belong here. City/state location URLs
 // permanently redirect to their country page (see next.config.mjs) and are excluded.
-// Only canonical, indexable routes hosted by this Next.js site are listed here. The WordPress blog has its own sitemap.
+// lastModified is only set where a real modification date exists (blog posts).
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteConfig.url;
   const entry = (path: string, lastModified?: string): MetadataRoute.Sitemap[number] => ({
@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/services"),
     entry("/projects"),
     entry("/project-ideas"),
+    entry("/blog"),
     entry("/pricing"),
     entry("/faq"),
     entry("/team"),

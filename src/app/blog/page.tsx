@@ -1,145 +1,107 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Calendar, Clock } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import BlogContent from "@/components/BlogContent";
-import BlogCard from "@/components/BlogCard";
+import WpPostCard from "@/components/WpPostCard";
 import { Button } from "@/components/ui/button";
-import { blogPosts, getPostBySlug, getRelatedPosts } from "@/lib/data/blog";
-import { getServiceBySlug } from "@/lib/data/services";
-import { siteConfig } from "@/lib/site";
-import { absoluteUrl, pageMeta } from "@/lib/seo";
+import { getWpCategories, getWpPosts } from "@/lib/wordpress";
+import { blogLink } from "@/lib/blog-hub";
+import { pageMeta } from "@/lib/seo";
 
-type Params = Promise<{ slug: string }>;
+export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return blogPosts.map((p) => ({ slug: p.slug }));
-}
+type SearchParams = Promise<{ page?: string; category?: string }>;
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug } = await params;
-  const post = getPostBySlug(slug);
-  if (!post) return {};
-  return pageMeta({
-    title: post.metaTitle,
-    description: post.metaDescription,
-    path: `/blog/${post.slug}`,
-    image: post.image,
-    type: "article",
-    publishedTime: post.date,
-    modifiedTime: post.updated ?? post.date,
-  });
-}
+export const metadata: Metadata = pageMeta({
+  title: "Blog - Project Ideas, Tutorials & Student Guides",
+  description:
+    "Project ideas, coding tutorials, AI/ML guides, thesis and career tips for students from the ProjectDuniya blog.",
+  path: "/blog",
+});
 
-const fmt = (d: string) =>
-  new Date(d).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const href = (page: number, category?: string) => {
+  const q = new URLSearchParams();
+  if (category) q.set("category", category);
+  if (page > 1) q.set("page", String(page));
+  const s = q.toString();
+  return s ? `/blog?${s}` : "/blog";
+};
 
-export default async function BlogPostPage({ params }: { params: Params }) {
-  const { slug } = await params;
-  const post = getPostBySlug(slug);
-  if (!post) notFound();
-
-  const related = getRelatedPosts(post);
-  const service = getServiceBySlug(post.serviceSlug);
-  const url = absoluteUrl(`/blog/${post.slug}`);
-  const wordCount = post.content.join(" ").replace(/[*#\[\]()]/g, "").split(/\s+/).length;
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    "@id": `${url}#article`,
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    headline: post.title,
-    description: post.metaDescription,
-    image: absoluteUrl(post.image),
-    datePublished: post.date,
-    dateModified: post.updated ?? post.date,
-    wordCount,
-    articleSection: post.category,
-    inLanguage: "en",
-    author: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
-    publisher: {
-      "@type": "Organization",
-      name: siteConfig.name,
-      url: siteConfig.url,
-      logo: { "@type": "ImageObject", url: absoluteUrl(siteConfig.logo) },
-    },
-  };
+export default async function BlogPage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
+  const categories = await getWpCategories();
+  const active = categories.find((c) => c.slug === sp.category);
+  const { posts, totalPages, ok } = await getWpPosts({ page, perPage: 9, categoryId: active?.id });
 
   return (
     <main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHeader
-        title={post.title}
-        crumbs={[{ label: "Blog", href: "/blog" }, { label: post.title }]}
+        title="ProjectDuniya Blog"
+        description="Project ideas, tutorials and practical guides for students and developers."
+        crumbs={[{ label: "Blog" }]}
       />
 
-      <article className="py-16 bg-background">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-8">
-            <span className="flex items-center gap-1">
-              <Calendar className="w-4 h-4" aria-hidden="true" /> Published {fmt(post.date)}
-            </span>
-            {post.updated && post.updated !== post.date && (
-              <span className="flex items-center gap-1">Updated {fmt(post.updated)}</span>
-            )}
-            <span className="flex items-center gap-1">
-              <Clock className="w-4 h-4" aria-hidden="true" /> {post.readTime}
-            </span>
-            <span className="badge-pill badge-secondary text-xs">{post.category}</span>
-          </div>
+      <section className="py-16 bg-background">
+        <div className="container mx-auto px-4 max-w-6xl">
+          {categories.length > 0 && (
+            <nav aria-label="Blog categories" className="mb-10 flex flex-wrap justify-center gap-2">
+              <Link
+                href="/blog"
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                  !active ? "border-indigo-600 bg-indigo-600 text-white" : "border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-600 hover:text-white"
+                }`}
+              >
+                All
+              </Link>
+              {categories.map((c) => (
+                <Link
+                  key={c.id}
+                  href={href(1, c.slug)}
+                  className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                    active?.id === c.id ? "border-indigo-600 bg-indigo-600 text-white" : "border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-600 hover:text-white"
+                  }`}
+                >
+                  {c.name} <span className="opacity-60">({c.count})</span>
+                </Link>
+              ))}
+            </nav>
+          )}
 
-          <Image
-            src={post.image}
-            alt={post.title}
-            width={768}
-            height={360}
-            sizes="(max-width: 768px) 100vw, 768px"
-            priority
-            className="w-full rounded-2xl mb-10 object-cover max-h-[360px]"
-          />
-
-          <BlogContent paragraphs={post.content} />
-
-          <div className="mt-14 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl p-8 text-white text-center">
-            <h2 className="text-xl font-bold mb-3">Need hands-on help with your project?</h2>
-            <p className="text-sm text-white/90 mb-6">
-              Our team can guide you from topic selection to final submission
-              {service ? (
-                <>
-                  {" "}
-                  - see our{" "}
-                  <Link href={`/services/${service.slug}`} className="underline font-semibold" data-track="blog_to_service_click">
-                    {service.title}
-                  </Link>{" "}
-                  service.
-                </>
-              ) : (
-                "."
-              )}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button asChild className="bg-white text-indigo-700 hover:bg-white/90">
-                <Link href="/contact" data-track="quote_cta_click">Get Custom Quote</Link>
-              </Button>
-              <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">
-                <a href={siteConfig.whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-              </Button>
-            </div>
-          </div>
-
-          <section className="mt-16" aria-labelledby="more-articles">
-            <h2 id="more-articles" className="text-2xl md:text-3xl font-bold text-navy mb-8">Related Articles</h2>
-            <div className="grid sm:grid-cols-2 gap-6">
-              {related.slice(0, 2).map((p) => (
-                <BlogCard key={p.slug} post={p} variant="related" />
+          {posts.length > 0 ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {posts.map((post, i) => (
+                <WpPostCard key={post.id} post={post} priority={i < 3} />
               ))}
             </div>
-          </section>
+          ) : (
+            <div className="mx-auto max-w-lg rounded-2xl border border-border bg-card p-10 text-center">
+              <h2 className="mb-2 text-xl font-bold text-navy">{ok ? "No articles found" : "Blog is temporarily unavailable"}</h2>
+              <p className="mb-6 text-sm text-muted-foreground">
+                {ok ? "There are no articles here yet." : "We couldn't load the latest articles right now. You can read them directly on our blog."}
+              </p>
+              <Button asChild>
+                <a href={blogLink("", "blog_page_fallback")}>Open the blog ↗</a>
+              </Button>
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-3 text-sm font-semibold">
+              {page > 1 && (
+                <Link href={href(page - 1, active?.slug)} className="rounded-full border border-border bg-white px-5 py-2 hover:border-primary">
+                  ← Newer
+                </Link>
+              )}
+              <span className="text-muted-foreground">Page {page} of {totalPages}</span>
+              {page < totalPages && (
+                <Link href={href(page + 1, active?.slug)} className="rounded-full border border-border bg-white px-5 py-2 hover:border-primary">
+                  Older →
+                </Link>
+              )}
+            </nav>
+          )}
         </div>
-      </article>
+      </section>
     </main>
   );
 }

@@ -95,13 +95,9 @@ export default function ProjectIdeasPage() {
           <div className="mb-8 grid gap-3 text-sm leading-relaxed text-muted-foreground">
             <p>
               Not sure what to build? These {ideaCount} ideas are grouped into {ideaGroups.length} domains and are chosen for how well
-              they demo and defend in a viva. Read our guide to the{" "}
-              <a href={blogCategoryLink("project-ideas", "project_ideas_intro")} className="font-semibold text-primary hover:underline">
-                project ideas and guides on our blog
-              </a>{" "}
-              or learn{" "}
+              they demo and defend in a viva. Read more final year project guides on our{" "}
               <a href={blogCategoryLink("final-year-projects", "project_ideas_intro")} className="font-semibold text-primary hover:underline">
-                how to choose the right topic
+                blog
               </a>
               .
             </p>

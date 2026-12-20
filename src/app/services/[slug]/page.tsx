@@ -116,7 +116,6 @@ export default async function ServiceDetailPage({ params }: { params: Params }) 
                 description="Tutorials, project ideas and practical guides related to this service."
                 topics={serviceBlogMap[service.slug]}
               />
-
             </div>
 
             <aside className="lg:col-span-1">
