@@ -96,13 +96,13 @@ export default function ProjectIdeasPage() {
             <p>
               Not sure what to build? These {ideaCount} ideas are grouped into {ideaGroups.length} domains and are chosen for how well
               they demo and defend in a viva. Read our guide to the{" "}
-              <Link href="/blog/top-final-year-project-ideas-computer-science-2026" className="font-semibold text-primary hover:underline">
-                top final year project ideas for computer science students
-              </Link>{" "}
+              <a href={blogCategoryLink("project-ideas", "project_ideas_intro")} className="font-semibold text-primary hover:underline">
+                project ideas and guides on our blog
+              </a>{" "}
               or learn{" "}
-              <Link href="/blog/how-to-choose-final-year-project-topic" className="font-semibold text-primary hover:underline">
+              <a href={blogCategoryLink("final-year-projects", "project_ideas_intro")} className="font-semibold text-primary hover:underline">
                 how to choose the right topic
-              </Link>
+              </a>
               .
             </p>
           </div>

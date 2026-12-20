@@ -81,7 +81,7 @@ const Hero = () => {
               </Button>
 
               <Link
-                href="/blog/top-final-year-project-ideas-computer-science-2026"
+                href="/project-ideas"
                 data-track="hero_ideas_click"
                 className="text-sm font-semibold text-slate-700 hover:text-indigo-600 transition self-center"
               >

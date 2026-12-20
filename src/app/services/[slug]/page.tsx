@@ -6,7 +6,6 @@ import { ArrowRight, Check } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { services, getServiceBySlug } from "@/lib/data/services";
-import { getPostsForService } from "@/lib/data/blog";
 import { siteConfig } from "@/lib/site";
 import BlogBridge from "@/components/BlogBridge";
 import { serviceBlogMap } from "@/lib/blog-hub";
@@ -36,7 +35,6 @@ export default async function ServiceDetailPage({ params }: { params: Params }) 
   if (!service) notFound();
 
   const related = services.filter((s) => s.slug !== service.slug).slice(0, 3);
-  const guides = getPostsForService(service.slug);
   const url = absoluteUrl(`/services/${service.slug}`);
 
   const jsonLd = {
@@ -119,20 +117,6 @@ export default async function ServiceDetailPage({ params }: { params: Params }) 
                 topics={serviceBlogMap[service.slug]}
               />
 
-              {guides.length > 0 && (
-                <>
-                  <h2 className="text-2xl font-bold text-navy mt-12 mb-6">Helpful guides</h2>
-                  <ul className="space-y-3">
-                    {guides.map((g) => (
-                      <li key={g.slug}>
-                        <Link href={`/blog/${g.slug}`} className="text-primary font-medium underline underline-offset-2">
-                          {g.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
             </div>
 
             <aside className="lg:col-span-1">

@@ -8,6 +8,7 @@ import { categories, getCategoryBySlug, getSubProjectBySlug, subProjectServiceMa
 import { getServiceBySlug } from "@/lib/data/services";
 import { siteConfig } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
+import { blogCategoryLink } from "@/lib/blog-hub";
 
 type Params = Promise<{ category: string; item: string }>;
 
@@ -61,9 +62,9 @@ export default async function SubProjectPage({ params }: { params: Params }) {
                     {service.title}
                   </Link>
                   . Need ideas first? Read our{" "}
-                  <Link href="/blog/top-final-year-project-ideas-computer-science-2026" className="text-primary font-semibold underline underline-offset-2">
-                    final year project ideas guide
-                  </Link>
+                  <a href={blogCategoryLink("project-ideas", "project_detail")} className="text-primary font-semibold underline underline-offset-2">
+                    final year project ideas on our blog
+                  </a>
                   .
                 </p>
               )}

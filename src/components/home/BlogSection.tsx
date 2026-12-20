@@ -1,22 +1,15 @@
-import Link from "next/link";
 import Image from "next/image";
 import { Calendar } from "lucide-react";
-import BlogCard from "@/components/BlogCard";
-import { blogPosts } from "@/lib/data/blog";
 import { blogLink, getLatestHubPosts } from "@/lib/blog-hub";
 
 const fmt = (d: string) =>
   new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /**
- * Homepage blog block:
- *  1) "Fresh from the Blog Hub" - newest posts pulled live from blogs.projectduniya.com (hourly ISR)
- *  2) "Student guides" - evergreen on-site guides
- * Both link to each other so link equity flows between www and the blog subdomain.
+ * Homepage blog block: latest articles pulled from the separate WordPress blog hub.
  */
 const BlogSection = async () => {
   const hubPosts = await getLatestHubPosts(3);
-  const guides = blogPosts.slice(0, 3);
 
   return (
     <section id="blog" className="py-20 bg-background">
@@ -74,19 +67,6 @@ const BlogSection = async () => {
           </a>
         </div>
 
-        <div className="max-w-6xl mx-auto mt-20">
-          <div className="flex items-end justify-between mb-8 gap-4">
-            <h3 className="text-xl md:text-2xl font-bold text-navy">Student Guides</h3>
-            <Link href="/blog" className="text-blue-700 font-semibold hover:underline text-sm">
-              View All Guides →
-            </Link>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {guides.map((post) => (
-              <BlogCard key={post.slug} post={post} />
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );

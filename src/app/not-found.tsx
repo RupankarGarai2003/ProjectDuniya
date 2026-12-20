@@ -16,7 +16,7 @@ export default function NotFound() {
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button asChild><Link href="/">Back to Home</Link></Button>
-          <Button asChild variant="outline"><Link href="/blog/top-final-year-project-ideas-computer-science-2026">Final Year Project Ideas</Link></Button>
+          <Button asChild variant="outline"><Link href="/project-ideas">Final Year Project Ideas</Link></Button>
           <Button asChild variant="outline"><Link href="/project-ideas">Project Ideas</Link></Button>
           <Button asChild variant="outline"><a href={blogLink("", "404")}>Visit Our Blog</a></Button>
           <Button asChild variant="outline"><Link href="/contact">Contact Us</Link></Button>

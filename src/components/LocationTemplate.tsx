@@ -3,13 +3,12 @@ import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { services } from "@/lib/data/services";
-import { getPostBySlug } from "@/lib/data/blog";
 import { siteConfig } from "@/lib/site";
 import { absoluteUrl } from "@/lib/seo";
+import { blogCategoryLink } from "@/lib/blog-hub";
 import type { Country } from "@/lib/data/countries";
 
 export default function LocationTemplate({ country }: { country: Country }) {
-  const guide = getPostBySlug("capstone-project-ideas-computer-science-international-students");
   const url = absoluteUrl(`/locations/${country.slug}`);
 
   const jsonLd = {
@@ -71,17 +70,9 @@ export default function LocationTemplate({ country }: { country: Country }) {
 
           <p className="text-muted-foreground leading-relaxed mb-12">
             Not sure what to build? Start with our{" "}
-            <Link href="/blog/top-final-year-project-ideas-computer-science-2026" className="text-primary font-medium underline underline-offset-2">
-              final year project ideas for computer science students
-            </Link>
-            {guide && (
-              <>
-                {" "}or the{" "}
-                <Link href={`/blog/${guide.slug}`} className="text-primary font-medium underline underline-offset-2">
-                  capstone project ideas guide for US, UK, Canada and Australia
-                </Link>
-              </>
-            )}
+            <a href={blogCategoryLink("project-ideas", "location_page_intro")} className="text-primary font-medium underline underline-offset-2">
+              project ideas and guides on our WordPress blog
+            </a>
             .
           </p>
 

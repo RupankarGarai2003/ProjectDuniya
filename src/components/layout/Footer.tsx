@@ -46,7 +46,7 @@ const Footer = () => {
               <li><Link href="/about" className="hover:text-primary transition-colors">About</Link></li>
               <li><Link href="/services" className="hover:text-primary transition-colors">Our Services</Link></li>
               <li><Link href="/project-ideas" className="hover:text-primary transition-colors">Project Ideas (120+)</Link></li>
-              <li><Link href="/blog" className="hover:text-primary transition-colors">Student Guides</Link></li>
+              <li><Link href="/project-ideas" className="hover:text-primary transition-colors">Project Ideas & Guides</Link></li>
               <li><a href={blogLink("", "footer")} className="hover:text-primary transition-colors font-semibold">Blog Hub ↗</a></li>
               {/* <li><Link href="/pricing" className="hover:text-primary transition-colors">Pricing</Link></li> */}
               <li><Link href="/team" className="hover:text-primary transition-colors">Our Team</Link></li>

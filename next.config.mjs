@@ -29,6 +29,9 @@ const nextConfig = {
       // City/state sub-pages were thin duplicates canonicalised to the country page.
       // They are consolidated into the country page with a permanent redirect.
       { source: "/locations/:country/:place", destination: "/locations/:country", permanent: true },
+      // The blog is managed separately in WordPress; keep old on-site blog URLs useful.
+      { source: "/blog", destination: "https://blogs.projectduniya.com/", permanent: true },
+      { source: "/blog/:path*", destination: "https://blogs.projectduniya.com/", permanent: true },
     ];
   },
 };

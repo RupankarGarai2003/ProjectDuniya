@@ -15,7 +15,6 @@ const navItems: { label: string; href: string; external?: boolean }[] = [
   { label: "Services", href: "/services" },
   { label: "Projects", href: "/projects" },
   { label: "Project Ideas", href: "/project-ideas" },
-  { label: "Guides", href: "/blog" },
   { label: "Blog", href: blogLink("", "header_nav"), external: true },
   { label: "Contact", href: "/contact" },
 ];

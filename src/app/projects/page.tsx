@@ -2,94 +2,90 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { categories, getCategoryBySlug, getSubProjectBySlug, subProjectServiceMap } from "@/lib/data/categories";
-import { getServiceBySlug } from "@/lib/data/services";
+import { categories, getCategoryBySlug } from "@/lib/data/categories";
 import { siteConfig } from "@/lib/site";
-import { pageMeta } from "@/lib/seo";
+import { absoluteUrl, pageMeta } from "@/lib/seo";
 
-type Params = Promise<{ category: string; item: string }>;
+type Params = Promise<{ category: string }>;
 
 export function generateStaticParams() {
-  return categories.flatMap((c) => c.items.map((i) => ({ category: c.slug, item: i.slug })));
+  return categories.map((category) => ({ category: category.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { category: categorySlug, item: itemSlug } = await params;
-  const item = getSubProjectBySlug(itemSlug);
-  if (!item || item.categorySlug !== categorySlug) return {};
+  const { category: slug } = await params;
+  const category = getCategoryBySlug(slug);
+  if (!category) return {};
   return pageMeta({
-    title: `${item.name} Help for Students`,
-    description: `${item.description} Get ${item.name.toLowerCase()} help from ProjectDuniya: a free quote with scope and timeline confirmed before work starts.`,
-    path: `/projects/${categorySlug}/${item.slug}`,
+    title: category.metaTitle,
+    description: category.metaDescription,
+    path: `/projects/${category.slug}`,
   });
 }
 
-export default async function SubProjectPage({ params }: { params: Params }) {
-  const { category: categorySlug, item: itemSlug } = await params;
-  const category = getCategoryBySlug(categorySlug);
-  const item = getSubProjectBySlug(itemSlug);
-  if (!category || !item || item.categorySlug !== category.slug) notFound();
+export default async function ProjectCategoryPage({ params }: { params: Params }) {
+  const { category: slug } = await params;
+  const category = getCategoryBySlug(slug);
+  if (!category) notFound();
 
-  const otherItems = category.items.filter((i) => i.slug !== item.slug);
-  const service = getServiceBySlug(subProjectServiceMap[item.slug] ?? "");
+  const url = absoluteUrl(`/projects/${category.slug}`);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${url}#page`,
+    url,
+    name: category.name,
+    description: category.metaDescription,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: category.items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        url: absoluteUrl(`/projects/${category.slug}/${item.slug}`),
+      })),
+    },
+  };
 
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHeader
-        title={`${item.name} Project Help`}
-        description={item.description}
-        crumbs={[{ label: "Projects", href: "/projects" }, { label: category.name, href: `/projects/${category.slug}` }, { label: item.name }]}
+        title={category.name}
+        description={category.description}
+        crumbs={[{ label: "Projects", href: "/projects" }, { label: category.name }]}
       />
 
-      <section className="py-16 bg-background">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <div className="flex flex-col md:flex-row items-center gap-8 mb-12">
-            <Image src={item.image} alt="" width={160} height={160} className="w-40 h-40 object-contain flex-shrink-0" />
-            <div>
-              <h2 className="text-2xl font-bold text-navy mb-3">{item.name}</h2>
-              <p className="text-muted-foreground leading-relaxed">
-                {item.description} Our team scopes every {item.name.toLowerCase()} request individually so the final
-                deliverable matches your course requirements, timeline, and skill level - with a full explanation
-                included so you can present it confidently.
-              </p>
-              {service && (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Related service:{" "}
-                  <Link href={`/services/${service.slug}`} className="text-primary font-semibold underline underline-offset-2">
-                    {service.title}
-                  </Link>
-                  . Need ideas first? Read our{" "}
-                  <Link href="/blog/top-final-year-project-ideas-computer-science-2026" className="text-primary font-semibold underline underline-offset-2">
-                    final year project ideas guide
-                  </Link>
-                  .
-                </p>
-              )}
-            </div>
+      <section className="bg-background py-16">
+        <div className="container mx-auto px-4">
+          <div className="mx-auto mb-10 max-w-3xl text-center">
+            <h2 className="mb-3 text-2xl font-bold text-navy md:text-3xl">Explore {category.name} project areas</h2>
+            <p className="text-muted-foreground">Select an area to see the project details and how ProjectDuniya can help.</p>
           </div>
 
-          <div className="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl p-8 text-white text-center mb-14">
-            <h2 className="text-xl font-bold mb-3">Need help with a {item.name.toLowerCase()} project?</h2>
-            <p className="text-sm text-white/90 mb-6">Get a free, no-obligation quote tailored to your requirements.</p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button asChild className="bg-white text-indigo-700 hover:bg-white/90">
-                <Link href="/contact" data-track="project_quote_click">Get Custom Quote</Link>
-              </Button>
-              <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">
-                <a href={siteConfig.whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-              </Button>
-            </div>
-          </div>
-
-          <h2 className="text-xl font-bold text-navy mb-6">More in {category.name}</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {otherItems.map((i) => (
-              <Link key={i.slug} href={`/projects/${category.slug}/${i.slug}`} className="bg-card border border-border rounded-xl p-4 text-center hover:border-primary transition">
-                <span className="text-sm font-medium text-navy">{i.name}</span>
+          <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {category.items.map((item) => (
+              <Link key={item.slug} href={`/projects/${category.slug}/${item.slug}`} className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+                <div className="mb-5 flex h-24 items-center justify-center rounded-xl bg-indigo-50 p-3">
+                  <Image src={item.image} alt="" width={112} height={88} className="h-full w-full object-contain" />
+                </div>
+                <h3 className="mb-2 text-lg font-bold text-navy group-hover:text-primary">{item.name}</h3>
+                <p className="mb-5 flex-1 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">View project area <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
               </Link>
             ))}
+          </div>
+
+          <div className="mx-auto mt-14 max-w-4xl rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 p-8 text-center text-white">
+            <h2 className="mb-3 text-xl font-bold">Need help with a {category.name.toLowerCase()} project?</h2>
+            <p className="mb-6 text-sm text-white/90">Tell us your requirements and get a free, no-obligation quote.</p>
+            <div className="flex flex-col justify-center gap-3 sm:flex-row">
+              <Button asChild className="bg-white text-indigo-700 hover:bg-white/90"><Link href="/contact">Get Custom Quote</Link></Button>
+              <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20"><a href={siteConfig.whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></Button>
+            </div>
           </div>
         </div>
       </section>
