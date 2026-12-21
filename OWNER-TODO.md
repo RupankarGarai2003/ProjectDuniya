@@ -24,8 +24,7 @@ The code changes are done. These need your accounts, facts, or a legal opinion.
 
 - All blog links are built in `src/lib/blog-hub.ts` (`blogLink`, `blogCategoryLink`). Change the host once in `siteConfig.blogUrl`.
 - `/blog` (header "Blog") lists WordPress posts via the REST API (`src/lib/wordpress.ts`); each card opens the original post.
-- Homepage "Fresh from the ProjectDuniya Blog" pulls the 3 newest WordPress posts via the REST API (cached 1 hour).
-  If WordPress is unreachable it falls back to `fallbackHubPosts` - refresh that list occasionally.
+- Homepage "Fresh from the ProjectDuniya Blog" shows the 3 newest WordPress posts (same code as `/blog`, refreshed every 10 minutes; hidden if WordPress cannot be reached).
   If your host blocks the REST API, whitelist `/?rest_route=/wp/v2/posts`.
 - Category slugs (`project-ideas`, `ai-machine-learning`, ...) must match WordPress. Add/rename them in `blog-hub.ts`.
 - On the WordPress side (not part of this repo), confirm:

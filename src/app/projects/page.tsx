@@ -1,98 +1,95 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { categories } from "@/lib/data/categories";
+import { categories, getCategoryBySlug, getSubProjectBySlug, subProjectServiceMap } from "@/lib/data/categories";
+import { getServiceBySlug } from "@/lib/data/services";
 import { siteConfig } from "@/lib/site";
-import { absoluteUrl, pageMeta } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = pageMeta({
-  title: "Student Project Categories",
-  description:
-    "Browse ProjectDuniya project categories: coding and development, data and AI, research and writing, career support and design. Pick a category to see the help we offer.",
-  path: "/projects",
-});
+type Params = Promise<{ category: string; item: string }>;
 
-const url = absoluteUrl("/projects");
+export function generateStaticParams() {
+  return categories.flatMap((c) => c.items.map((i) => ({ category: c.slug, item: i.slug })));
+}
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "CollectionPage",
-      "@id": `${url}#page`,
-      url,
-      name: "Project categories",
-      isPartOf: { "@id": `${siteConfig.url}/#website` },
-    },
-    {
-      "@type": "ItemList",
-      name: "Project categories",
-      numberOfItems: categories.length,
-      itemListElement: categories.map((c, n) => ({
-        "@type": "ListItem",
-        position: n + 1,
-        name: c.name,
-        url: absoluteUrl(`/projects/${c.slug}`),
-      })),
-    },
-  ],
-};
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { category: categorySlug, item: itemSlug } = await params;
+  const item = getSubProjectBySlug(itemSlug);
+  if (!item || item.categorySlug !== categorySlug) return {};
+  return pageMeta({
+    title: `${item.name} Help for Students`,
+    description: `${item.description} Get ${item.name.toLowerCase()} help from ProjectDuniya: a free quote with scope and timeline confirmed before work starts.`,
+    path: `/projects/${categorySlug}/${item.slug}`,
+  });
+}
 
-export default function ProjectsPage() {
+export default async function SubProjectPage({ params }: { params: Params }) {
+  const { category: categorySlug, item: itemSlug } = await params;
+  const category = getCategoryBySlug(categorySlug);
+  const item = getSubProjectBySlug(itemSlug);
+  if (!category || !item || item.categorySlug !== category.slug) notFound();
+
+  const otherItems = category.items.filter((i) => i.slug !== item.slug);
+  const service = getServiceBySlug(subProjectServiceMap[item.slug] ?? "");
+
   return (
     <main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHeader
-        title="Projects"
-        description="Choose a category to see the project help we offer, from coding and data to research, writing and presentations."
-        crumbs={[{ label: "Projects" }]}
+        title={`${item.name} Project Help`}
+        description={item.description}
+        crumbs={[{ label: "Projects", href: "/projects" }, { label: category.name, href: `/projects/${category.slug}` }, { label: item.name }]}
       />
 
       <section className="py-16 bg-background">
-        <div className="container mx-auto px-4 max-w-6xl space-y-14">
-          {categories.map((c) => (
-            <div key={c.slug}>
-              <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
-                <div className="max-w-2xl">
-                  <h2 className="text-2xl font-bold text-navy">{c.name}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{c.description}</p>
-                </div>
-                <Link
-                  href={`/projects/${c.slug}`}
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-                >
-                  View category <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-              </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {c.items.map((i) => (
-                  <Link
-                    key={i.slug}
-                    href={`/projects/${c.slug}/${i.slug}`}
-                    className="bg-card border border-border rounded-2xl p-5 text-center card-hover hover:border-primary transition"
-                  >
-                    <Image src={i.image} alt="" width={96} height={96} className="w-24 h-24 object-contain mx-auto mb-4" />
-                    <h3 className="text-sm font-bold text-navy">{i.name}</h3>
+        <div className="container mx-auto px-4 max-w-4xl">
+          <div className="flex flex-col md:flex-row items-center gap-8 mb-12">
+            <Image src={item.image} alt="" width={160} height={160} className="w-40 h-40 object-contain flex-shrink-0" />
+            <div>
+              <h2 className="text-2xl font-bold text-navy mb-3">{item.name}</h2>
+              <p className="text-muted-foreground leading-relaxed">
+                {item.description} Our team scopes every {item.name.toLowerCase()} request individually so the final
+                deliverable matches your course requirements, timeline, and skill level - with a full explanation
+                included so you can present it confidently.
+              </p>
+              {service && (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  Related service:{" "}
+                  <Link href={`/services/${service.slug}`} className="text-primary font-semibold underline underline-offset-2">
+                    {service.title}
                   </Link>
-                ))}
-              </div>
+                  . Need ideas first? Browse our{" "}
+                  <Link href="/project-ideas" className="text-primary font-semibold underline underline-offset-2">
+                    project ideas list
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
-          ))}
+          </div>
 
-          <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 p-8 text-center text-white">
-            <h2 className="mb-3 text-xl font-bold">Can&apos;t find what you need?</h2>
-            <p className="mb-6 text-sm text-white/90">Share your requirement and we&apos;ll send a free, no-obligation quote.</p>
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl p-8 text-white text-center mb-14">
+            <h2 className="text-xl font-bold mb-3">Need help with a {item.name.toLowerCase()} project?</h2>
+            <p className="text-sm text-white/90 mb-6">Get a free, no-obligation quote tailored to your requirements.</p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button asChild className="bg-white text-indigo-700 hover:bg-white/90">
-                <Link href="/contact" data-track="projects_quote_click">Get Custom Quote</Link>
+                <Link href="/contact" data-track="project_quote_click">Get Custom Quote</Link>
               </Button>
               <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">
                 <a href={siteConfig.whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
               </Button>
             </div>
+          </div>
+
+          <h2 className="text-xl font-bold text-navy mb-6">More in {category.name}</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {otherItems.map((i) => (
+              <Link key={i.slug} href={`/projects/${category.slug}/${i.slug}`} className="bg-card border border-border rounded-xl p-4 text-center hover:border-primary transition">
+                <span className="text-sm font-medium text-navy">{i.name}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

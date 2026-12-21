@@ -7,7 +7,7 @@ import { getWpCategories, getWpPosts } from "@/lib/wordpress";
 import { blogLink } from "@/lib/blog-hub";
 import { pageMeta } from "@/lib/seo";
 
-export const revalidate = 3600;
+export const revalidate = 600;
 
 type SearchParams = Promise<{ page?: string; category?: string }>;
 

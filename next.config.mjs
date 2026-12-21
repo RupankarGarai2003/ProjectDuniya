@@ -18,7 +18,7 @@ const nextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    // Featured images of the WordPress blog hub (homepage "Fresh from the Blog" block).
+    // Not used for WordPress featured images (they load directly via `unoptimized`); kept for any future images from the blog host.
     remotePatterns: [{ protocol: "https", hostname: "blogs.projectduniya.com", pathname: "/wp-content/uploads/**" }],
   },
   async headers() {
