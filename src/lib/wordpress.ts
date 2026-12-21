@@ -20,9 +20,7 @@ export interface WpPost {
   image?: string;
   imageAlt: string;
   date: string; // ISO
-  modified: string; // ISO
   category: string;
-  readTime: string;
 }
 
 export interface WpCategory {
@@ -37,7 +35,6 @@ interface RawPost {
   slug: string;
   link: string;
   date: string;
-  modified: string;
   title: { rendered: string };
   excerpt: { rendered: string };
   _embedded?: {
@@ -75,7 +72,6 @@ function toPost(p: RawPost): WpPost {
   const sizes = media?.media_details?.sizes;
   const image = sizes?.medium_large?.source_url ?? media?.source_url;
   const cat = p._embedded?.["wp:term"]?.flat().find((t) => t.taxonomy === "category")?.name;
-  const words = stripHtml(p.excerpt.rendered).split(/\s+/).filter(Boolean).length;
   return {
     id: p.id,
     slug: p.slug,
@@ -85,9 +81,7 @@ function toPost(p: RawPost): WpPost {
     image,
     imageAlt: media?.alt_text ? decodeEntities(media.alt_text) : "",
     date: p.date,
-    modified: p.modified,
     category: cat ? decodeEntities(cat) : "Blog",
-    readTime: `${Math.max(1, Math.round(words / 200))} min read`,
   };
 }
 

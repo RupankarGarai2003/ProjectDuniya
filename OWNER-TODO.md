@@ -14,16 +14,16 @@ The code changes are done. These need your accounts, facts, or a legal opinion.
 7. **Domain**: make the apex (`projectduniya.com`) 301-redirect to `www.projectduniya.com` at your host.
 8. **Formspree** (`meoarbod`): confirm you own it, turn on spam protection, restrict domains, test delivery.
 9. **GA4**: open DebugView, trigger each event, mark lead events as Key events.
-10. **Search Console**: submit `https://www.projectduniya.com/sitemap.xml`; inspect the homepage and the main blog post; watch `/locations/*/*` URLs drop out as redirects are crawled.
+10. **Search Console**: submit `https://www.projectduniya.com/sitemap.xml`; inspect the homepage; watch `/locations/*/*` URLs drop out as redirects are crawled.
 11. **Lighthouse / PageSpeed / real devices**: run on mobile + desktop and test Safari/iPhone and Android Chrome. These were not testable in the build environment.
 
 ## Content to grow (only with substance)
-12. Keep expanding `/blog/top-final-year-project-ideas-computer-science-2026` in place; use the same section pattern (more ideas, tools, sample architectures, FAQ).
 13. Add genuine project examples/screenshots to project and service pages when you have permission to show them.
 
 ## Blog hub (blogs.projectduniya.com) connection
 
 - All blog links are built in `src/lib/blog-hub.ts` (`blogLink`, `blogCategoryLink`). Change the host once in `siteConfig.blogUrl`.
+- `/blog` (header "Blog") lists WordPress posts via the REST API (`src/lib/wordpress.ts`); each card opens the original post.
 - Homepage "Fresh from the ProjectDuniya Blog" pulls the 3 newest WordPress posts via the REST API (cached 1 hour).
   If WordPress is unreachable it falls back to `fallbackHubPosts` - refresh that list occasionally.
   If your host blocks the REST API, whitelist `/?rest_route=/wp/v2/posts`.
@@ -32,7 +32,6 @@ The code changes are done. These need your accounts, facts, or a legal opinion.
   1. Site Kit / Search Console: add `blogs.projectduniya.com` as a property and submit its own sitemap (`/wp-sitemap.xml` or Yoast/RankMath).
   2. Every post ends with a link to a matching service page on www (you already link Services/Contact in the header).
   3. Canonical tags point to the blogs. URL (never to www) so the two sites do not compete.
-- On-site guides (`/blog`) are kept for their existing rankings. Do not copy those posts to WordPress verbatim (duplicate content).
 
 ## Services catalog & project ideas
 

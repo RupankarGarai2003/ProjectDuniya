@@ -123,10 +123,3 @@ export const serviceCatalog: CatalogGroup[] = [
 ];
 
 export const catalogItemCount = serviceCatalog.reduce((n, g) => n + g.items.length, 0);
-
-export const catalogSlug = (item: CatalogItem) =>
-  item.title
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");

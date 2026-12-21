@@ -1,12 +1,7 @@
 # New Year popup offer
 
-- Component: `src/components/layout/NewYearOffer.tsx`
-- Mounted globally from `src/app/layout.tsx`.
-- Campaign window: 1–7 January 2027, using each visitor's local browser time.
-- Offer shown: 30% off eligible new project orders + free project consultation.
-- Code: `NEWYEAR30` (customers mention it when requesting a quote; no checkout coupon system exists in this project).
-- First visit during the campaign: popup opens automatically.
-- Closing it stores the close timestamp in localStorage; it reopens automatically after 6 hours.
-- The floating **Offer** button reopens it immediately at any time.
-- To change the campaign dates or offer, edit the constants and copy in `NewYearOffer.tsx`.
-- The old top-bar 40% promotion is disabled in `src/lib/site.ts` to avoid showing conflicting discounts.
+- Component: `src/components/layout/NewYearOffer.tsx` (mounted globally from `src/app/layout.tsx`).
+- Promotion window: 20 December 2026 - 8 January 2027 (visitor's local time). The offer goes live on 25 December 2026; before that the popup shows a "coming soon" message.
+- Offer: 50% off eligible new project orders + free project consultation. Code `NEWYEAR50` (customers mention it when requesting a quote; there is no checkout coupon system).
+- Closing the popup stores a timestamp in localStorage; it reopens after 6 hours. The floating **Offer** button reopens it at any time.
+- To change dates or wording, edit the constants and copy in `NewYearOffer.tsx`.
