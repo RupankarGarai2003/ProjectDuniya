@@ -1,85 +1,98 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { categories, getCategoryBySlug } from "@/lib/data/categories";
+import { categories } from "@/lib/data/categories";
 import { siteConfig } from "@/lib/site";
-import { pageMeta } from "@/lib/seo";
+import { absoluteUrl, pageMeta } from "@/lib/seo";
 
-type Params = Promise<{ category: string }>;
+export const metadata: Metadata = pageMeta({
+  title: "Student Project Categories",
+  description:
+    "Browse ProjectDuniya project categories: coding and development, data and AI, research and writing, career support and design. Pick a category to see the help we offer.",
+  path: "/projects",
+});
 
-export function generateStaticParams() {
-  return categories.map((c) => ({ category: c.slug }));
-}
+const url = absoluteUrl("/projects");
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { category: slug } = await params;
-  const category = getCategoryBySlug(slug);
-  if (!category) return {};
-  return pageMeta({
-    title: category.metaTitle,
-    description: category.metaDescription,
-    path: `/projects/${category.slug}`,
-  });
-}
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${url}#page`,
+      url,
+      name: "Project categories",
+      isPartOf: { "@id": `${siteConfig.url}/#website` },
+    },
+    {
+      "@type": "ItemList",
+      name: "Project categories",
+      numberOfItems: categories.length,
+      itemListElement: categories.map((c, n) => ({
+        "@type": "ListItem",
+        position: n + 1,
+        name: c.name,
+        url: absoluteUrl(`/projects/${c.slug}`),
+      })),
+    },
+  ],
+};
 
-export default async function CategoryPage({ params }: { params: Params }) {
-  const { category: slug } = await params;
-  const category = getCategoryBySlug(slug);
-  if (!category) notFound();
-
-  const others = categories.filter((c) => c.slug !== category.slug);
-
+export default function ProjectsPage() {
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHeader
-        title={category.name}
-        description={category.description}
-        crumbs={[{ label: "Projects", href: "/projects" }, { label: category.name }]}
+        title="Projects"
+        description="Choose a category to see the project help we offer, from coding and data to research, writing and presentations."
+        crumbs={[{ label: "Projects" }]}
       />
 
       <section className="py-16 bg-background">
-        <div className="container mx-auto px-4 max-w-6xl">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {category.items.map((i) => (
-              <Link
-                key={i.slug}
-                href={`/projects/${category.slug}/${i.slug}`}
-                className="bg-card border border-border rounded-2xl p-6 card-hover hover:border-primary transition flex flex-col items-center text-center"
-              >
-                <Image src={i.image} alt="" width={128} height={128} className="w-32 h-32 object-contain mb-4" />
-                <h2 className="text-lg font-bold text-navy mb-2">{i.name}</h2>
-                <p className="text-sm text-muted-foreground">{i.description}</p>
-              </Link>
-            ))}
-          </div>
+        <div className="container mx-auto px-4 max-w-6xl space-y-14">
+          {categories.map((c) => (
+            <div key={c.slug}>
+              <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+                <div className="max-w-2xl">
+                  <h2 className="text-2xl font-bold text-navy">{c.name}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{c.description}</p>
+                </div>
+                <Link
+                  href={`/projects/${c.slug}`}
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                >
+                  View category <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {c.items.map((i) => (
+                  <Link
+                    key={i.slug}
+                    href={`/projects/${c.slug}/${i.slug}`}
+                    className="bg-card border border-border rounded-2xl p-5 text-center card-hover hover:border-primary transition"
+                  >
+                    <Image src={i.image} alt="" width={96} height={96} className="w-24 h-24 object-contain mx-auto mb-4" />
+                    <h3 className="text-sm font-bold text-navy">{i.name}</h3>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
 
-          <div className="mt-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 p-8 text-center text-white">
-            <h2 className="mb-3 text-xl font-bold">Need help with {category.name.toLowerCase()}?</h2>
-            <p className="mb-6 text-sm text-white/90">Get a free, no-obligation quote tailored to your requirements.</p>
+          <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 p-8 text-center text-white">
+            <h2 className="mb-3 text-xl font-bold">Can&apos;t find what you need?</h2>
+            <p className="mb-6 text-sm text-white/90">Share your requirement and we&apos;ll send a free, no-obligation quote.</p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild className="bg-white text-indigo-700 hover:bg-white/90">
-                <Link href="/contact" data-track="category_quote_click">Get Custom Quote</Link>
+                <Link href="/contact" data-track="projects_quote_click">Get Custom Quote</Link>
               </Button>
               <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">
                 <a href={siteConfig.whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
               </Button>
             </div>
-          </div>
-
-          <h2 className="text-xl font-bold text-navy mt-14 mb-6">Other categories</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {others.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/projects/${c.slug}`}
-                className="bg-card border border-border rounded-xl p-4 text-center hover:border-primary transition"
-              >
-                <span className="text-sm font-medium text-navy">{c.name}</span>
-              </Link>
-            ))}
           </div>
         </div>
       </section>
