@@ -134,18 +134,18 @@ export default function NewYearOffer() {
       <dialog ref={dialog} tabIndex={-1} aria-labelledby="offer-title"
         onClose={() => { remember(); setOpen(false); }}
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-        className="mx-auto mb-0 mt-auto max-h-[94dvh] w-full max-w-full overflow-y-auto rounded-t-3xl bg-white p-0 text-center text-slate-900 shadow-2xl outline-none backdrop:bg-slate-950/65 backdrop:backdrop-blur-sm open:grid sm:my-auto sm:max-w-3xl sm:grid-cols-2 sm:rounded-3xl landscape:my-auto landscape:max-w-3xl landscape:grid-cols-2 landscape:rounded-3xl">
+        className="m-auto max-h-[88dvh] w-[calc(100%-2rem)] max-w-[340px] overflow-y-auto rounded-3xl bg-white p-0 text-center text-slate-900 shadow-2xl outline-none backdrop:bg-slate-950/65 backdrop:backdrop-blur-sm open:grid sm:my-auto sm:w-full sm:max-w-3xl sm:grid-cols-2 sm:rounded-3xl landscape:my-auto landscape:w-full landscape:max-w-3xl landscape:grid-cols-2 landscape:rounded-3xl">
 
-        <div className={`flex flex-col items-center justify-center px-6 py-5 text-white sm:py-8 [@media(max-height:520px)]:py-3 ${ended ? "bg-slate-700" : "bg-gradient-to-br from-indigo-900 via-indigo-600 to-purple-600"}`}>
+        <div className={`flex flex-col items-center justify-center px-4 py-3.5 text-white sm:px-6 sm:py-8 [@media(max-height:520px)]:py-3 ${ended ? "bg-slate-700" : "bg-gradient-to-br from-indigo-900 via-indigo-600 to-purple-600"}`}>
           <p className={`rounded-full px-4 py-1 text-xs font-bold ${phase === "live" ? "bg-green-200 text-green-950" : "bg-amber-200 text-amber-950"}`}>{c.badge}</p>
-          <p className={`mt-3 text-6xl font-extrabold leading-none sm:text-8xl [@media(max-height:520px)]:text-5xl ${ended ? "opacity-50" : ""}`}>
+          <p className={`mt-3 text-5xl font-extrabold leading-none sm:text-8xl [@media(max-height:520px)]:text-5xl ${ended ? "opacity-50" : ""}`}>
             50%<span className="ml-2 text-2xl text-amber-200">OFF</span>
           </p>
-          <h2 id="offer-title" className="mt-3 text-xl font-bold sm:text-2xl [@media(max-height:520px)]:text-lg">{c.title}</h2>
-          <p className="mt-2 text-sm leading-6 text-indigo-100 [@media(max-height:700px)]:hidden">{c.text}</p>
+          <h2 id="offer-title" className="mt-3 text-lg font-bold sm:text-2xl [@media(max-height:520px)]:text-lg">{c.title}</h2>
+          <p className="mt-2 text-sm leading-6 text-indigo-100 max-sm:portrait:hidden [@media(max-height:700px)]:hidden">{c.text}</p>
         </div>
 
-        <div className="flex flex-col justify-center gap-2.5 border-dashed border-indigo-200 px-5 pb-4 pt-4 sm:border-l-2 sm:pb-6 sm:pt-14 landscape:border-l-2 [@media(max-height:520px)]:gap-1.5 [@media(max-height:520px)]:pb-2 [@media(max-height:520px)]:pt-12">
+        <div className="flex flex-col justify-center gap-2.5 border-dashed border-indigo-200 px-4 py-3 sm:px-5 sm:border-l-2 sm:pb-6 sm:pt-14 landscape:border-l-2 [@media(max-height:520px)]:gap-1.5 [@media(max-height:520px)]:pb-2 [@media(max-height:520px)]:pt-12">
           {!ended && (
             <div className="grid grid-cols-4 gap-2" aria-hidden="true">
               {time.map(([label, value]) => (
@@ -162,11 +162,11 @@ export default function NewYearOffer() {
             {!ended && <span className="text-xs text-slate-600">{copied}</span>}
           </button>
           <a href={`${siteConfig.whatsapp}?text=${encodeURIComponent(c.message)}`} target="_blank" rel="noopener noreferrer" onClick={remember}
-            className="flex items-center justify-center gap-2 rounded-full bg-green-700 px-4 py-3 text-sm font-bold text-white hover:bg-green-800 [@media(max-height:520px)]:py-2">
+            className="flex items-center justify-center gap-2 rounded-full bg-green-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-800 [@media(max-height:520px)]:py-2">
             <FaWhatsapp className="h-5 w-5" aria-hidden="true" />
             {c.cta}
           </a>
-          <nav aria-label="Our services" className="flex flex-wrap justify-center gap-1.5 [@media(max-height:520px)]:hidden">
+          <nav aria-label="Our services" className="flex flex-wrap justify-center gap-1.5 max-sm:portrait:hidden [@media(max-height:520px)]:hidden">
             {SERVICES.map(([label, href]) => (
               <Link key={href} href={href} onClick={() => dialog.current?.close()}
                 className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">{label}</Link>
