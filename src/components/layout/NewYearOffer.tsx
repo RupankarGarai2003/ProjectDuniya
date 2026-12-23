@@ -19,18 +19,18 @@ type Phase = "soon" | "live" | "expired";
 
 const COPY = {
   soon: {
-    badge: "Coming soon", title: "New Year offer starts 25 December",
-    text: "50% off eligible project services, plus a free project consultation.",
+    badge: "Coming soon", title: "50% off for every project from 25 December",
+    text: "New Year offer on every project, plus a free project consultation.",
     cta: "Remind me on WhatsApp",
     message: `Hi ProjectDuniya, please remind me when the ${CODE} offer starts.`,
-    fine: "Valid 25 December 2026 to 7 January 2027 on eligible new orders.", button: "Offer soon",
+    fine: "Valid 25 December 2026 to 7 January 2027 on new orders.", button: "Offer soon",
   },
   live: {
-    badge: "Live now", title: "Your New Year offer is live",
-    text: "50% off eligible project services, plus a free project consultation.",
+    badge: "Live now", title: "50% off for every project is live now",
+    text: "New Year offer on every project, plus a free project consultation.",
     cta: "Claim 50% off on WhatsApp",
     message: `Hi ProjectDuniya, I want to claim 50% off with code ${CODE}. Please share my quote.`,
-    fine: "Ends 7 January 2027, 11:59 pm IST. Applies to the final confirmed quote on eligible new orders; scope and availability may affect eligibility.", button: "50% off",
+    fine: "Ends 7 January 2027, 11:59 pm IST. Applies to the final confirmed quote on new orders.", button: "50% off",
   },
   expired: {
     badge: "Expired", title: "This offer has ended",
